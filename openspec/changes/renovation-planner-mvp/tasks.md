@@ -9,16 +9,16 @@
 
 ## 2. Floor plan
 
-- [ ] 2.1 Add the `Floor` and `Room` entities (position x/y and width/depth in millimetres) and a Flyway migration, and verify the migration applies and the schema matches.
-- [ ] 2.2 Add the `RoomObject` and `Connection` entities and a migration (object belongs to a room; connection references two rooms on the same floor with a type), and verify the migration applies and cascade delete works.
-- [ ] 2.3 Implement the floor REST API (create, rename, reorder, delete) and verify tests cover ordering and deletion.
-- [ ] 2.4 Implement the room REST API (create, list, update, delete) with geometry validation, grid snapping, and derived gross area; verify backend tests cover valid/invalid inputs and snapping.
-- [ ] 2.5 Implement the room-object and connection REST APIs (create, update, delete; reject self and cross-floor connections) and derive usable area; verify tests cover usable-area calculation and rejection cases.
-- [ ] 2.6 Implement per-floor and project gross/usable area totals and axis-aligned overlap detection; verify backend tests cover totals and overlap warnings.
-- [ ] 2.7 Build the Angular SVG floor canvas that renders rooms, objects, and connections for the selected floor; verify component tests render a room and a connection.
-- [ ] 2.8 Add drag/resize with grid snapping and numeric geometry fields to the floor editor; verify component tests cover snapping and numeric override.
-- [ ] 2.9 Add the floor switcher plus object-editing and connection-creation UI; verify component tests cover adding an object and a connection.
-- [ ] 2.10 Document the floor-plan API in `docs/` and verify the documented example request works against a running backend.
+- [x] 2.1 Add the `Floor` and `Room` entities (position x/y and width/depth in millimetres) and a Flyway migration, and verify the migration applies and the schema matches.
+- [x] 2.2 Add the `RoomObject` and `Connection` entities and a migration (object belongs to a room; connection references two rooms on the same floor with a type), and verify the migration applies and cascade delete works.
+- [x] 2.3 Implement the floor REST API (create, rename, reorder, delete) and verify tests cover ordering and deletion.
+- [x] 2.4 Implement the room REST API (create, list, update, delete) with geometry validation, grid snapping, and derived gross area; verify backend tests cover valid/invalid inputs and snapping.
+- [x] 2.5 Implement the room-object and connection REST APIs (create, update, delete; reject self and cross-floor connections) and derive usable area; verify tests cover usable-area calculation and rejection cases.
+- [x] 2.6 Implement per-floor and project gross/usable area totals and axis-aligned overlap detection; verify backend tests cover totals and overlap warnings.
+- [x] 2.7 Build the Angular SVG floor canvas that renders rooms, objects, and connections for the selected floor; verify component tests render a room and a connection.
+- [x] 2.8 Add drag/resize with grid snapping and numeric geometry fields to the floor editor; verify component tests cover snapping and numeric override.
+- [x] 2.9 Add the floor switcher plus object-editing and connection-creation UI; verify component tests cover adding an object and a connection.
+- [x] 2.10 Document the floor-plan API in `docs/` and verify the documented example request works against a running backend.
 
 ## 3. Task tracking
 

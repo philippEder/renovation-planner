@@ -1,0 +1,97 @@
+<section class="floor-editor">
+  <div class="editor-heading">
+    <div>
+      <p class="eyebrow">Floor plan</p>
+      <h1>Plan your rooms</h1>
+    </div>
+    @if (plan(); as floorPlan) {
+      <p class="area-total">{{ formatArea(floorPlan.totals.grossAreaSqm) }} gross · {{ formatArea(floorPlan.totals.usableAreaSqm) }} usable</p>
+    }
+  </div>
+
+  <div class="floor-actions">
+    <form (ngSubmit)="createFloor()">
+      <label for="new-floor">New floor</label>
+      <input id="new-floor" [ngModel]="floorName()" (ngModelChange)="floorName.set($event)" name="floorName" placeholder="e.g. Ground floor" />
+      <button type="submit">Add floor</button>
+    </form>
+    <div class="floor-switcher" aria-label="Floor switcher">
+      @for (floor of floors(); track floor.id) {
+        <button type="button" [class.active]="plan()?.floor?.id === floor.id" (click)="selectFloor(floor.id)">{{ floor.name }}</button>
+      }
+    </div>
+  </div>
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+  @if (plan(); as floorPlan) {
+    <div class="editor-layout">
+      <div class="canvas-panel">
+        <div class="canvas-toolbar">
+          <label for="new-room">Room name</label>
+          <input id="new-room" [ngModel]="roomName()" (ngModelChange)="roomName.set($event)" name="roomName" />
+          <button type="button" (click)="createRoom()">Add room</button>
+        </div>
+        <svg class="floor-canvas" viewBox="0 0 1000 700" (pointermove)="dragRoom($event)" (pointerup)="finishDrag()" (pointerleave)="finishDrag()" aria-label="Floor canvas">
+          <defs>
+            <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M 5 0 L 0 0 0 5" fill="none" stroke="#d9e2ec" stroke-width="0.6" /></pattern>
+          </defs>
+          <rect width="1000" height="700" fill="url(#grid)" />
+          @for (connection of floorPlan.connections; track connection.id) {
+            <line class="connection" [attr.x1]="centerX(connection.fromRoomId)" [attr.y1]="centerY(connection.fromRoomId)" [attr.x2]="centerX(connection.toRoomId)" [attr.y2]="centerY(connection.toRoomId)" />
+            <text class="connection-label" [attr.x]="(centerX(connection.fromRoomId) + centerX(connection.toRoomId)) / 2" [attr.y]="(centerY(connection.fromRoomId) + centerY(connection.toRoomId)) / 2">{{ connection.type.toLowerCase() }}</text>
+          }
+          @for (room of floorPlan.rooms; track room.id) {
+            <g class="room" [class.selected]="room.id === selectedRoomId()" [attr.transform]="roomTransform(room)" (pointerdown)="beginDrag($event, room, 'move')" (click)="selectRoom(room)">
+              <rect [attr.width]="size(room.widthMm)" [attr.height]="size(room.depthMm)" rx="3" />
+              <text x="8" y="20">{{ room.name }}</text>
+              <text x="8" y="38" class="area-label">{{ formatArea(room.usableAreaSqm) }}</text>
+              @for (object of room.objects; track object.id) {
+                <rect class="room-object" [attr.x]="size(object.xMm)" [attr.y]="size(object.yMm)" [attr.width]="size(object.widthMm)" [attr.height]="size(object.depthMm)" />
+              }
+              <rect class="resize-handle" [attr.x]="size(room.widthMm) - 7" [attr.y]="size(room.depthMm) - 7" width="14" height="14" (pointerdown)="beginDrag($event, room, 'resize')" />
+            </g>
+          }
+        </svg>
+        @if (floorPlan.overlapWarnings.length) {
+          <p class="warning">@for (warning of floorPlan.overlapWarnings; track warning.firstRoomId + '-' + warning.secondRoomId) { {{ warning.firstRoomName }} overlaps {{ warning.secondRoomName }}. }</p>
+        }
+      </div>
+
+      <aside class="inspector">
+        @if (editor(); as room) {
+          <h2>{{ room.name }}</h2>
+          <div class="geometry-grid">
+            <label>Name <input [ngModel]="room.name" (ngModelChange)="updateEditor('name', $event)" name="editName" /></label>
+            <label>X (mm) <input type="number" [ngModel]="room.xMm" (ngModelChange)="updateEditor('xMm', $event)" name="xMm" /></label>
+            <label>Y (mm) <input type="number" [ngModel]="room.yMm" (ngModelChange)="updateEditor('yMm', $event)" name="yMm" /></label>
+            <label>Width (mm) <input type="number" [ngModel]="room.widthMm" (ngModelChange)="updateEditor('widthMm', $event)" name="widthMm" /></label>
+            <label>Depth (mm) <input type="number" [ngModel]="room.depthMm" (ngModelChange)="updateEditor('depthMm', $event)" name="depthMm" /></label>
+          </div>
+          <button type="button" (click)="saveExactGeometry()">Save exact geometry</button>
+          <button type="button" class="danger" (click)="deleteSelectedRoom()">Delete room</button>
+
+          <hr />
+          <h3>Room object</h3>
+          <label>Type
+            <select [ngModel]="objectType()" (ngModelChange)="objectType.set($event)" name="objectType">
+              <option value="CHIMNEY">Chimney</option><option value="WALL">Wall</option><option value="COLUMN">Column</option><option value="SHAFT">Shaft</option><option value="STAIRS">Stairs</option>
+            </select>
+          </label>
+          <button type="button" (click)="addObject()">Add object</button>
+        } @else {
+          <p>Select a room to edit exact dimensions or add an object.</p>
+        }
+
+        <hr />
+        <h3>Connect rooms</h3>
+        <label>From <select [ngModel]="fromRoomId()" (ngModelChange)="fromRoomId.set($event === '' ? null : +$event)" name="fromRoom">@for (room of floorPlan.rooms; track room.id) { <option [value]="room.id">{{ room.name }}</option> }</select></label>
+        <label>To <select [ngModel]="toRoomId()" (ngModelChange)="toRoomId.set($event === '' ? null : +$event)" name="toRoom"><option value="">Choose room</option>@for (room of floorPlan.rooms; track room.id) { <option [value]="room.id">{{ room.name }}</option> }</select></label>
+        <label>Type <select [ngModel]="connectionType()" (ngModelChange)="connectionType.set($event)" name="connectionType"><option value="DOOR">Door</option><option value="PASSAGE">Passage</option><option value="OPENING">Opening</option></select></label>
+        <button type="button" (click)="addConnection()">Create connection</button>
+      </aside>
+    </div>
+  } @else {
+    <div class="empty-state"><p>Create a floor to start drawing your plan.</p></div>
+  }
+</section>
