@@ -1,0 +1,14 @@
+<header class="app-header">
+  <span class="brand">Renovation Planner</span>
+  <span
+    class="health"
+    [class.ok]="status() === 'UP'"
+    [class.bad]="status() === 'DOWN'"
+  >
+    Backend: {{ status() }}
+  </span>
+</header>
+
+<main class="app-main">
+  <router-outlet />
+</main>

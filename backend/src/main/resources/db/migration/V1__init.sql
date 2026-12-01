@@ -1,0 +1,1 @@
+-- Initial migration placeholder. Domain tables are added by later migrations.
